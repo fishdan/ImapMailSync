@@ -32,6 +32,23 @@ such files point to the agnostic files in .config/ai/.
 
 At the start of every session, you must complete the following steps before beginning any feature implementation:
 
+MACHINE CHECK-IN HOOK
+
+At the start of every session, check whether the global check-in hook is installed on this machine, then continue. Run:
+
+- `scripts/check-checkin-hook.sh` on Linux, macOS, or Git Bash
+- `scripts/check-checkin-hook.ps1` on Windows PowerShell
+
+The check is idempotent and should be quick when the hook is already installed. Installed means:
+
+- `git config --global core.hooksPath` points at the checkins hooks directory (normally `~/.githooks`, as created by `fishdan/checkins` `install.sh`)
+- `git config --global checkin.machine` is set
+- that hooks directory contains `commit-msg` and `_lib.sh`
+
+If the hook is not installed, the script clones or updates `fishdan/checkins` into `~/.checkins` and runs `install.sh` / `install.ps1` with a stable machine name (`bubuntu`, `della`, `plato`, or a short Windows name). Use the hostname only when it is clearly that kind of name. If the hostname is unclear (DHCP names, `DESKTOP-XXXX`, virtual-machine or agent-box names), ASK Dan before installing; do not invent a name and do not pass `--force` / `-Force`. If `core.hooksPath` is already set to a different directory, stop and ask Dan; never overwrite it with `--force`. Do not install the hook on shared, ephemeral, or agent boxes (including this bot's box) unless Dan explicitly asked for that machine. Smoke-test only in a temporary git repo; never create a smoke-test commit in this project.
+
+This `start.ai` file is repo-local in ImapMailSync (do not look for this step in `.repo_ai`). Other repos will need the same step when the check-in hook is rolled out there.
+
 1. Confirm you are in the repository root.
 2. Read `.config/ai/repo.ai` if it exists.
 3. Read `.config/ai/progress.ai` if it exists.
